@@ -3,10 +3,16 @@
 NAVIA_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 NAVIA_GODOT_VERSION="4.5.1"
 
+# 分发脚本使用模板的统一入口；素材脚本继续使用 Navia 的项目路径。
+MOD_ROOT="$NAVIA_ROOT"
+MOD_ID="STS2-Navia"
+MOD_MANIFEST="$MOD_ROOT/$MOD_ID.json"
+export MOD_ROOT MOD_ID MOD_MANIFEST
+
 # 保留调用者显式设置的值，本地可信配置只提供后备值。
 navia_env_names=()
 navia_env_values=()
-for navia_name in GAME_DIR GAME_LOG GAME_REFS_DIR RITSULIB_DIR RITSULIB_TARGET DOTNET_EXE GODOT_EXE ART_SOURCE_DIR ROSTER_DESIGN_FILE TASKLIST_EXE NAVIA_GAME_REFS_1131 NAVIA_GAME_REFS_1071 NAVIA_LOADER_GAME_REFS; do
+for navia_name in GAME_DIR GAME_LOG GAME_REFS_DIR RITSULIB_DIR RITSULIB_TARGET DOTNET_EXE GODOT_EXE ART_SOURCE_DIR ROSTER_DESIGN_FILE TASKLIST_EXE MOD_GAME_REFS_1131 MOD_GAME_REFS_1071 MOD_LOADER_GAME_REFS; do
     if [[ -v "$navia_name" ]]; then
         navia_env_names+=("$navia_name")
         navia_env_values+=("${!navia_name}")

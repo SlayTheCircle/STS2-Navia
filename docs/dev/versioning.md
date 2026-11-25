@@ -12,7 +12,7 @@
 
 ## 模组版本与发行标注
 
-[STS2-Navia.json](../../STS2-Navia.json) 的 version 是模组版本唯一来源。完整构建经 `scripts/build_support/manifest.py` 生成安装清单；新生成发行 ZIP 从模组 version 命名，包内清单、发布说明和 tag 使用同一版本。正式版本确定由维护者决定。完整构建按 `GAME_REFS_DIR/release_info.json` 的实际版本写入 `min_game_version`，打包时核对各变体清单；根清单只表示当前分支变体的共同下限，不用 compat 名称代替实际游戏版本。
+[STS2-Navia.json](../../STS2-Navia.json) 的 version 是模组版本唯一来源。完整构建经 `scripts/distribution/manifest.py` 生成安装清单；新生成发行 ZIP 从模组 version 命名，包内清单、发布说明和 tag 使用同一版本。正式版本确定由维护者决定。完整构建按 `GAME_REFS_DIR/release_info.json` 的实际版本写入 `min_game_version`，打包时核对各变体清单；根清单只表示当前分支变体的共同下限，不用 compat 名称代替实际游戏版本。
 
 模组版本与游戏版本独立维护。RITSULIB_TARGET 选择与游戏 API 相容的 RitsuLib compat 版本，不是旧游戏支持承诺，也不一定等于实际游戏完整版本。当前编译、试玩与发行状态由 [STATUS](../../STATUS.md) 维护；游戏／依赖升级涉及钩子、注册、资源、存档或部署变化时，发布说明列出影响和必要操作。
 

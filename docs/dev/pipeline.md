@@ -44,7 +44,7 @@ C# 扩展自身使用的 .NET Runtime 与项目所需 SDK 分别发现。dotnetA
 ./scripts/check.sh --full        # 源码检查 + 环境 + 完整构建
 ./scripts/build.sh               # 完整素材检查、编译、导入、打包和 PCK 验证
 ./scripts/verify-pck.sh           # 检查已有 PCK 的代表性纹理和本地化
-./scripts/package.sh             # 重建完整包，再按清单／游戏目标版本生成候选 ZIP（NAVIA_PACKAGE_CHANNEL=release 为公开措辞）
+./scripts/package.sh             # 重建完整包，再按清单／游戏目标版本生成候选 ZIP（MOD_PACKAGE_CHANNEL=release 为公开措辞）
 ```
 
 源码检查不依赖游戏 DLL、Godot 或多媒体。完整构建先检查素材和引用，再在临时目录组装，经 PCK 验证成功后复制到 mods-dist/STS2-Navia/。入口必须存在。导入失败会输出诊断并中止。编译和素材检查不能替代实际游戏验收。
@@ -78,4 +78,4 @@ Loader 按两版共有的 API 下限 0.107.1 编译：`scripts/build-loader.sh` 
 
 ### 单目标安装清单
 
-完整构建的平铺安装目录只承诺当前实际游戏引用：0.107.1 DLL 配 0.107.1 最低版本，0.113.1 DLL 配 0.113.1 最低版本。`build_support/manifest.py` 从 `GAME_REFS_DIR/release_info.json` 取得实际版本，与双目标打包共用生成规则，不改写根清单。`--dll-only` 不更新安装目录；需要部署时须先完成对应目标的完整构建。工坊布局仍由根 Loader 选择双变体；部署脚本仍只消费平铺目录。
+完整构建的平铺安装目录只承诺当前实际游戏引用：0.107.1 DLL 配 0.107.1 最低版本，0.113.1 DLL 配 0.113.1 最低版本。完整构建从 `GAME_REFS_DIR/release_info.json` 读取实际版本。`scripts/distribution/manifest.py` 定义打包目标及其 RitsuLib compat，并在打包前按源码清单核对每个目标的完整安装清单。`--dll-only` 不更新安装目录；需要部署时须先完成对应目标的完整构建。工坊布局仍由根 Loader 选择双变体；部署脚本仍只消费平铺目录。

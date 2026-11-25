@@ -16,6 +16,8 @@
 | `GAME_LOG` | 试玩日志 | 无；分诊前必须提供 |
 | `GAME_REFS_DIR` | 游戏编译引用 | 仓库 `libs/game-0.113.1/` |
 | `RITSULIB_DIR` | 完整 RitsuLib 依赖包 | 仓库 `libs/RitsuLib/` |
+| `MOD_GAME_REFS_1131`／`MOD_GAME_REFS_1071` | 双目标打包引用目录 | libs/game-0.113.1／libs/game-0.107.1 |
+| `MOD_LOADER_GAME_REFS` | 单独构建 Loader 时使用的游戏引用 | libs/game-0.107.1 |
 | `RITSULIB_TARGET` | RitsuLib compat 对应游戏版本 | `0.113.0` |
 | `ART_SOURCE_DIR` | 美术母版目录（组织私有美术仓的克隆） | 无；重生成素材前必须提供 |
 | `ROSTER_DESIGN_FILE` | 卡表审计输入覆盖 | 仓库 `docs/history/design/card-roster.txt` |

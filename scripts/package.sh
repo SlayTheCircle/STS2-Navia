@@ -2,36 +2,39 @@
 # 双变体打包:对每个游戏目标完整构建一次,产出
 #   ① 每目标安装 ZIP(GitHub Release 用,平铺布局,清单 min_game_version 按实际游戏引用生成)
 #   ② 工坊变体布局目录+ZIP(根引导壳 + lib/game-<目标>/,publish.sh 消费)
-# 命名从实际清单读取,不执行上传。NAVIA_PACKAGE_CHANNEL=release 时安装说明用公开渠道措辞。
-# 目标引用目录可用 NAVIA_GAME_REFS_1131 / NAVIA_GAME_REFS_1071 覆盖(默认本机 libs/,CI 指向 checkout)。
+# 命名从实际清单读取,不执行上传。MOD_PACKAGE_CHANNEL=release 时安装说明用公开渠道措辞。
+# 目标引用目录可用 MOD_GAME_REFS_1131 / MOD_GAME_REFS_1071 覆盖(默认本机 libs/,CI 指向 checkout)。
 set -euo pipefail
 source "$(dirname "$0")/dev-env.sh"
 # 缺许可材料时在构建前中止,避免生成没有声明的候选包。
 for notice in LICENSE LICENSING.md THIRD_PARTY_NOTICES.md; do
-    [[ -s "$NAVIA_ROOT/$notice" ]] || { echo "错误: 缺许可文件 $notice。" >&2; exit 1; }
+    [[ -s "$MOD_ROOT/$notice" ]] || { echo "错误: 缺许可文件 $notice。" >&2; exit 1; }
 done
-REFS_1131="${NAVIA_GAME_REFS_1131:-$NAVIA_ROOT/libs/game-0.113.1}"
-REFS_1071="${NAVIA_GAME_REFS_1071:-$NAVIA_ROOT/libs/game-0.107.1}"
-for d in "$REFS_1131" "$REFS_1071"; do
-    [[ -f "$d/sts2.dll" ]] || { echo "错误: 缺游戏引用目录 $d。" >&2; exit 1; }
-done
+target_pairs="$(python3 "$MOD_ROOT/scripts/distribution/manifest.py" --package-targets)"
+declare -A target_refs
+while read -r target compat; do
+    refs_suffix="${target#0.}"
+    refs_variable="MOD_GAME_REFS_${refs_suffix//./}"
+    refs="${!refs_variable:-$MOD_ROOT/libs/game-$target}"
+    [[ -f "$refs/sts2.dll" ]] || { echo "错误: 缺游戏引用目录 $refs。" >&2; exit 1; }
+    target_refs[$target]="$refs"
+done <<< "$target_pairs"
 
-STAGE="$NAVIA_ROOT/mods-dist/variants"
+STAGE="$MOD_ROOT/mods-dist/variants"
 rm -rf "$STAGE"
-mkdir -p "$STAGE/0.113.1" "$STAGE/0.107.1"
-
-echo '== 目标 0.113.1 完整构建 =='
-GAME_REFS_DIR="$REFS_1131" RITSULIB_TARGET=0.113.0 "$NAVIA_ROOT/scripts/build.sh"
-cp "$NAVIA_ROOT"/mods-dist/STS2-Navia/{STS2-Navia.json,STS2-Navia.dll,STS2-Navia.pck} "$STAGE/0.113.1/"
-
-echo '== 目标 0.107.1 完整构建 =='
-GAME_REFS_DIR="$REFS_1071" RITSULIB_TARGET=0.107.1 "$NAVIA_ROOT/scripts/build.sh"
-cp "$NAVIA_ROOT"/mods-dist/STS2-Navia/{STS2-Navia.json,STS2-Navia.dll,STS2-Navia.pck} "$STAGE/0.107.1/"
+while read -r target compat; do
+    refs="${target_refs[$target]}"
+    mkdir -p "$STAGE/$target"
+    echo "== 目标 $target 完整构建 =="
+    GAME_REFS_DIR="$refs" RITSULIB_TARGET="$compat" "$MOD_ROOT/scripts/build.sh"
+    cp "$MOD_ROOT/mods-dist/$MOD_ID"/{"$MOD_ID.json","$MOD_ID.dll","$MOD_ID.pck"} "$STAGE/$target/"
+    loader_refs="$refs"
+done <<< "$target_pairs"
 
 echo '== 引导壳构建 =='
-NAVIA_LOADER_GAME_REFS="$REFS_1071" "$NAVIA_ROOT/scripts/build-loader.sh"
+MOD_LOADER_GAME_REFS="$loader_refs" "$MOD_ROOT/scripts/build-loader.sh"
 
-python3 - "$NAVIA_ROOT" "$STAGE" <<'PYCODE'
+python3 - "$MOD_ROOT" "$STAGE" "$MOD_MANIFEST" <<'PYCODE'
 import hashlib
 import json
 import os
@@ -39,19 +42,18 @@ import re
 import sys
 import zipfile
 from pathlib import Path
-root, stage = Path(sys.argv[1]), Path(sys.argv[2])
+root, stage, source_manifest = map(Path, sys.argv[1:])
 sys.path.insert(0, str(root / 'scripts'))
-from build_support.manifest import SUPPORTED_TARGETS, for_target
-targets = list(SUPPORTED_TARGETS)
-channel_release = os.environ.get('NAVIA_PACKAGE_CHANNEL') == 'release'
+from distribution.manifest import TARGET_COMPAT, for_target
 
-base = json.loads((stage / '0.113.1' / 'STS2-Navia.json').read_text(encoding='utf-8'))
+mod_id = os.environ['MOD_ID']
+targets = list(TARGET_COMPAT)
+channel_release = os.environ.get('MOD_PACKAGE_CHANNEL') == 'release'
+
+base = json.loads(source_manifest.read_text(encoding='utf-8'))
 version = base['version']
 if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.]+)?', version):
     raise SystemExit('清单 version 无法用于发行包命名')
-
-def semver(key):
-    return tuple(int(part) for part in key.split('.'))
 
 def sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -64,9 +66,9 @@ def write_zip(archive, folder_pairs, extra_texts):
             package.writestr(arc, text)
 
 install_notice = (
-    'Close the game before installing. Place STS2-Navia/ under the game mods/ folder. '
+    f'Close the game before installing. Place {mod_id}/ under the game mods/ folder. '
     'Install the matching RitsuLib dependency. Original software is MIT-licensed; '
-    'see STS2-Navia/LICENSE, LICENSING.md and THIRD_PARTY_NOTICES.md for scope and third-party rights. '
+    f'see {mod_id}/LICENSE, LICENSING.md and THIRD_PARTY_NOTICES.md for scope and third-party rights. '
     'Artwork is not released under the software license.'
 )
 if not channel_release:
@@ -76,34 +78,38 @@ licenses = {name: root / name for name in ('LICENSE', 'LICENSING.md', 'THIRD_PAR
 dist = root / 'mods-dist'
 artifacts = []
 
+# 校验构建产物完整清单，避免打包时掩盖目标或元数据错配。
+manifests = {}
+for target in targets:
+    manifest = json.loads((stage / target / f'{mod_id}.json').read_text(encoding='utf-8'))
+    if manifest != for_target(base, target):
+        raise SystemExit(f'{target} 构建清单与打包目标不一致')
+    manifests[target] = manifest
+
 # ① 每目标安装 ZIP(平铺,清单按实际游戏引用生成 min_game_version)
 for target in targets:
     src = stage / target
-    manifest = for_target(base, target)
-    built_manifest = json.loads((src / 'STS2-Navia.json').read_text(encoding='utf-8'))
-    if built_manifest != manifest:
-        raise SystemExit(f'{target} 构建清单与打包目标不一致')
-    archive = dist / f'STS2-Navia-{version}-game-{target}.zip'
-    pairs = [(src / 'STS2-Navia.dll', 'STS2-Navia/STS2-Navia.dll'),
-             (src / 'STS2-Navia.pck', 'STS2-Navia/STS2-Navia.pck')]
-    pairs += [(path, f'STS2-Navia/{name}') for name, path in licenses.items()]
+    archive = dist / f'{mod_id}-{version}-game-{target}.zip'
+    pairs = [(src / f'{mod_id}.dll', f'{mod_id}/{mod_id}.dll'),
+             (src / f'{mod_id}.pck', f'{mod_id}/{mod_id}.pck')]
+    pairs += [(path, f'{mod_id}/{name}') for name, path in licenses.items()]
     write_zip(archive, pairs,
-              {'STS2-Navia/STS2-Navia.json': json.dumps(manifest, ensure_ascii=False, indent=2) + '\n',
-               'STS2-Navia/INSTALL.txt': install_notice + '\n'})
+              {f'{mod_id}/{mod_id}.json': json.dumps(manifests[target], ensure_ascii=False, indent=2) + '\n',
+               f'{mod_id}/INSTALL.txt': install_notice + '\n'})
     artifacts.append(archive)
 
 # ② 工坊变体布局:根 = 引导壳 dll + 与目标无关的共享 pck(has_pck=true 走游戏原生挂载);
 #    lib/game-<目标>/ 只放变体 dll。内容程序集须由 Loader 登记到游戏模型扫描通道。
 #    根清单取最低游戏版本与既有依赖下限。
-workshop = dist / 'workshop' / 'STS2-Navia'
+workshop = dist / 'workshop' / mod_id
 if workshop.exists():
     import shutil
     shutil.rmtree(workshop)
 (workshop / 'lib').mkdir(parents=True)
-root_manifest = for_target(base, min(targets, key=semver))
-(workshop / 'STS2-Navia.json').write_text(json.dumps(root_manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-(workshop / 'STS2-Navia.dll').write_bytes((root / 'mods-dist' / 'loader' / 'STS2-Navia.dll').read_bytes())
-(workshop / 'STS2-Navia.pck').write_bytes((stage / '0.113.1' / 'STS2-Navia.pck').read_bytes())
+root_manifest = for_target(base, targets[0])
+(workshop / f'{mod_id}.json').write_text(json.dumps(root_manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+(workshop / f'{mod_id}.dll').write_bytes((root / 'mods-dist' / 'loader' / f'{mod_id}.dll').read_bytes())
+(workshop / f'{mod_id}.pck').write_bytes((stage / targets[-1] / f'{mod_id}.pck').read_bytes())
 for name, path in licenses.items():
     (workshop / name).write_bytes(path.read_bytes())
 variants_doc = {'schema': 1, 'variants': [
@@ -115,9 +121,9 @@ variants_doc = {'schema': 1, 'variants': [
 for target in targets:
     variant_dir = workshop / 'lib' / f'game-{target}'
     variant_dir.mkdir(parents=True)
-    (variant_dir / 'STS2-Navia.dll').write_bytes((stage / target / 'STS2-Navia.dll').read_bytes())
+    (variant_dir / f'{mod_id}.dll').write_bytes((stage / target / f'{mod_id}.dll').read_bytes())
 
-workshop_zip = dist / f'STS2-Navia-{version}-workshop.zip'
+workshop_zip = dist / f'{mod_id}-{version}-workshop.zip'
 with zipfile.ZipFile(workshop_zip, 'w', zipfile.ZIP_DEFLATED) as package:
     for path in sorted(workshop.rglob('*')):
         if path.is_file():
@@ -129,9 +135,9 @@ for archive in artifacts:
     (archive.with_suffix(archive.suffix + '.sha256')).write_text(f'{checksum}  {archive.name}\n', encoding='utf-8')
     print(f'{"公开渠道候选包" if channel_release else "内部候选包"}: {archive.name}  SHA-256 {checksum[:16]}…')
 print(f'包内清单版本: {version}; 变体目标: {", ".join(targets)}')
-print('工坊布局目录: mods-dist/workshop/STS2-Navia(根引导壳 + lib/game-<目标>/)')
+print(f'工坊布局目录: mods-dist/workshop/{mod_id}(根引导壳 + lib/game-<目标>/)')
 if channel_release:
     print('本脚本不上传,发布由 Release 工作流与维护者验收完成。')
 else:
-    print('内部候选已生成；未上传，发布前仍需维护者验收。')
+    print('未上传,素材授权与正式发布范围待确认。')
 PYCODE
