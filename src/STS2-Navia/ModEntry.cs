@@ -25,6 +25,7 @@ public static class ModEntry
         // 归属声明:让本程序集内的 RitsuLib 自动注册特性([RegisterCard]/[RegisterCharacter]/…)正确归属到本 mod。
         // 内容注册全部由各模型类上的特性完成,本入口不再手工登记内容清单。
         ModTypeDiscoveryHub.RegisterModAssembly(ModId, typeof(ModEntry).Assembly);
+        Sts2Mod.Foreseer.NaviaForecasts.Subscribe(ModId);
 
         // 专有名词关键词(横幅+悬停解释,文本在 localization/{lang}/card_keywords.json;
         // stem 必须与 NaviaKeywords 常量的 KEYWORD_ 后缀一致)。卡牌名词(礼炮/摩拉)走卡面预览,不在此注册。

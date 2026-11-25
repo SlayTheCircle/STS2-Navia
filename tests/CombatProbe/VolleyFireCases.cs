@@ -77,6 +77,10 @@ internal static class VolleyFireCases
         decimal expected = ((baseDamage + perLoad * load) * (corrupted ? 1.5m : 1m)
             + Math.Floor(load / LoadPower.StacksPerDexterity) + strength) * (vulnerable ? 1.5m : 1m);
 
+#if MOD_GAME_0114_0
+        // Native previews and application use the integer HP-loss result on Beta.
+        expected = Math.Truncate(expected);
+#endif
         Boundaries.ObservedHpLossTarget = target;
         Boundaries.ObservedHpLoss = null;
         try

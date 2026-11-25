@@ -94,11 +94,7 @@ internal static class CombatCases
             var load = Power<LoadPower>(p, 6);
             var other = Player().Creature;
             decimal Strength(decimal amount, ValueProp props, Creature dealer) =>
-#if !NAVIA_GAME_0107_1
                 load.ModifyDamageAdditive(null!, amount, props, dealer, null, null);
-#else
-                load.ModifyDamageAdditive(null!, amount, props, dealer, null);
-#endif
             Require(Strength(6m, ValueProp.Move, p.Creature) == 3m, "Load strength bonus should be floor(stacks/2)");
             Require(Strength(6m, ValueProp.Move, other) == 0m, "Load strength must not apply to another dealer");
             Require(Strength(6m, ValueProp.Unblockable, p.Creature) == 0m, "Load strength must not apply to non-attack damage");

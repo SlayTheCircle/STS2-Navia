@@ -8,7 +8,9 @@ using MegaCrit.Sts2.Core.Models.Characters;
 using NaviaMod.Content.Cards;
 using NaviaMod.Content.Relics;
 using NaviaMod.Content.Visuals;
+using STS2RitsuLib.Content;
 using STS2RitsuLib.Interop.AutoRegistration;
+using STS2RitsuLib.Models;
 using static Fixture;
 
 internal static class VisualCases
@@ -16,13 +18,31 @@ internal static class VisualCases
     public static async Task Run()
     {
         Require(typeof(NaviaVisualHooks).GetCustomAttribute<RegisterSingletonAttribute>() != null, "Visual singleton lacks discovery registration");
-        var hook = new NaviaVisualHooks();
-        var state = new CombatState();
+        var definition = Canonical<NaviaVisualHooks>();
+        ModContentRegistry.For("STS2-Navia").RegisterSingleton<NaviaVisualHooks>();
         var a = Player(); var b = Player(); var other = Player(new Ironclad());
+        var run = Fixture.Run(a, b, other);
+        Type runtime = typeof(HookedSingletonModel).Assembly.GetType("STS2RitsuLib.Models.HookedSingletonRuntime", true)!;
+        const BindingFlags lifecycle = BindingFlags.Static | BindingFlags.NonPublic;
+        // Replay RitsuLib's real run-instantiation boundary without starting the game.
+        runtime.GetMethod("Create", lifecycle)!.Invoke(null, [run]);
+#if MOD_GAME_0114_0
+        var state = new CombatState(runState: run, runModels: run.RunModels);
+        foreach (RunModel model in run.RunModels)
+        {
+            model.OnRunCreated(run);
+            model.OnCombatEntered(state);
+        }
+        IEnumerable<AbstractModel> Subscribers() => state.RunModels;
+#else
+        var state = new CombatState(runState: run);
+        runtime.GetMethod("BindCombat", lifecycle)!.Invoke(null, [state]);
+        IEnumerable<AbstractModel> Subscribers() => ModHelper.IterateAllCombatStateSubscribers(state);
+#endif
         var allies = (List<Creature>)typeof(CombatState).GetField("_allies", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(state)!;
         allies.AddRange(new[] { a.Creature, b.Creature, other.Creature });
-        var listeners = ModHelper.IterateAllCombatStateSubscribers(state).OfType<NaviaVisualHooks>().ToArray();
-        Require(listeners.Length == 1 && ReferenceEquals(listeners[0], hook), "Visual singleton is absent or duplicated in native subscription stream");
+        var listeners = Subscribers().OfType<NaviaVisualHooks>().ToArray();
+        Require(listeners.Length == 1 && !ReferenceEquals(listeners[0], definition), "Expected exactly one run-local visual instance");
         var ctx = new ThrowingPlayerChoiceContext();
         await listeners[0].BeforeCombatStart();
         Require(Boundaries.Visuals.Single().Action == "Prewarm", "Combat prewarm missing");
@@ -30,7 +50,7 @@ internal static class VisualCases
         {
             Field(a, "_relics", relic is null ? new List<RelicModel>() : new List<RelicModel> { relic });
             Boundaries.Visuals.Clear();
-            foreach (var listener in ModHelper.IterateAllCombatStateSubscribers(state))
+            foreach (var listener in Subscribers())
             {
                 await listener.AfterPlayerTurnStart(ctx, a);
                 await listener.AfterPlayerTurnStart(ctx, b);

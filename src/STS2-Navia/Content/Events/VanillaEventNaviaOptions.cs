@@ -127,7 +127,7 @@ internal static class VanillaEventNaviaOptions
     private static async Task ShareExperienceAsync(EventModel evt)
     {
         Player player = evt.Owner!;
-#if MOD_GAME_0113_0
+#if MOD_GAME_0114_0
         RelicModel relic = RelicFactory.PullNextRelicFromFront(player, evt.Rng).ToMutable();
 #else
         RelicModel relic = RelicFactory.PullNextRelicFromFront(player).ToMutable();

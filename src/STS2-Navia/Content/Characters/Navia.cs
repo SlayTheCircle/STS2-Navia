@@ -84,7 +84,6 @@ public sealed class Navia : CharacterModel, IModCreatureCombatAnimationStateMach
     // 占位:复用铁甲的切场音效,待配音接入后替换。
     public override string CharacterTransitionSfx => "event:/sfx/ui/wipe_ironclad";
 
-#if !NAVIA_GAME_0107_1
     // 原生骨骼走工厂接口；保留对应原版触发名供角色声明与其他消费者核对。
     protected override List<(AnimState, string)> AnimationStates => new List<(AnimState, string)>
     {
@@ -93,7 +92,6 @@ public sealed class Navia : CharacterModel, IModCreatureCombatAnimationStateMach
         (new AnimState("cast"), "Cast"),
         (new AnimState("cast"), "PowerUp"),
     };
-#endif
 
     public ModAnimStateMachine TryCreateCombatAnimationStateMachine(Node visualsRoot)
         => NaviaCombatVisuals.Create(visualsRoot);

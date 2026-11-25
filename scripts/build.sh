@@ -27,7 +27,7 @@ fi
 mkdir -p "$NAVIA_ROOT/mods-dist"
 stage="$(mktemp -d "$NAVIA_ROOT/mods-dist/.build.XXXXXX")"
 trap 'rm -rf "$stage"' EXIT
-GAME_VERSION="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"].removeprefix("v"))' "$GAME_REFS_DIR/release_info.json")"
+GAME_VERSION="$(mod_game_version "$GAME_REFS_DIR")"
 python3 "$MOD_ROOT/scripts/distribution/manifest.py" \
     "$MOD_MANIFEST" "$stage/$MOD_ID.json" "$GAME_VERSION"
 cp "$DLL" "$stage/"

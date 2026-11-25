@@ -35,9 +35,7 @@ internal static class Boundaries
         Patch(typeof(Godot.OS).GetMethod("HasFeature")!, nameof(Feature));
         Patch(typeof(MegaCrit.Sts2.Core.Logging.ConsoleLogPrinter).GetMethod("Print")!, nameof(Skip));
         Patch(typeof(CardPileCmd).GetMethod("Draw", [typeof(PlayerChoiceContext), typeof(decimal), typeof(Player), typeof(bool)])!, nameof(Draw));
-#if !NAVIA_GAME_0107_1
         Patch(typeof(CardPileCmd).GetMethod("DrawWithoutBlockingOnOtherPlayers")!, nameof(DrawWithoutBlocking));
-#endif
         Patch(typeof(CardPileCmd).GetMethod("AddGeneratedCardToCombat")!, nameof(AddGenerated));
         Patch(typeof(CreatureCmd).GetMethod("GainBlock", [typeof(Creature), typeof(decimal), typeof(ValueProp), typeof(CardPlay), typeof(bool)])!, nameof(GainBlock));
         Patch(typeof(AttackCommand).GetMethod("Execute")!, nameof(AttackExecute));
@@ -74,7 +72,6 @@ internal static class Boundaries
         __result = Task.FromResult(Enumerable.Empty<CardModel>());
         return false;
     }
-#if !NAVIA_GAME_0107_1
     public static bool DrawWithoutBlocking(decimal count, Player player, ref Task __result)
     {
         Draws.Add(player);
@@ -82,7 +79,6 @@ internal static class Boundaries
         __result = Task.CompletedTask;
         return false;
     }
-#endif
     public static bool AddGenerated(CardModel card, PileType newPileType, ref Task<CardPileAddResult> __result)
     {
         Fixture.AddToPile(card, newPileType);
@@ -104,8 +100,19 @@ internal static class Boundaries
         __result = Task.FromResult(__instance);
         return false;
     }
+#if MOD_GAME_0114_0
+    public static bool ObserveHpLoss(Creature __instance, decimal amount, bool dryRun)
+#else
     public static bool ObserveHpLoss(Creature __instance, decimal amount)
+#endif
     {
+#if MOD_GAME_0114_0
+        // 0.114 resolves the integer result before applying it to HP.
+        if (dryRun)
+        {
+            return true;
+        }
+#endif
         if (__instance != ObservedHpLossTarget)
         {
             return true;
@@ -113,21 +120,12 @@ internal static class Boundaries
         ObservedHpLoss = amount;
         throw new HpLossObservedException();
     }
-#if NAVIA_GAME_0107_1
-    public static bool Exhaust(CardModel card, ref Task __result)
-    {
-        ExhaustedCards.Add(card);
-        __result = Task.CompletedTask;
-        return false;
-    }
-#else
     public static bool Exhaust(CardModel card, ref Task<CardPileAddResult?> __result)
     {
         ExhaustedCards.Add(card);
         __result = Task.FromResult<CardPileAddResult?>(null);
         return false;
     }
-#endif
     public static bool AutoPlay(CardModel card, Creature? target, ref Task __result)
     {
         AutoPlays.Add((card, target));

@@ -3,7 +3,7 @@
 #   ① 每目标安装 ZIP(GitHub Release 用,平铺布局,清单 min_game_version 按实际游戏引用生成)
 #   ② 工坊变体布局目录+ZIP(根引导壳 + lib/game-<目标>/,publish.sh 消费)
 # 命名从实际清单读取,不执行上传。MOD_PACKAGE_CHANNEL=release 时安装说明用公开渠道措辞。
-# 目标引用目录可用 MOD_GAME_REFS_1131 / MOD_GAME_REFS_1071 覆盖(默认本机 libs/,CI 指向 checkout)。
+# 目标引用目录可用 MOD_GAME_REFS_1140 / MOD_GAME_REFS_1111 覆盖(默认本机 libs/,CI 指向 checkout)。
 set -euo pipefail
 source "$(dirname "$0")/dev-env.sh"
 # 缺许可材料时在构建前中止,避免生成没有声明的候选包。
@@ -12,11 +12,16 @@ for notice in LICENSE LICENSING.md THIRD_PARTY_NOTICES.md; do
 done
 target_pairs="$(python3 "$MOD_ROOT/scripts/distribution/manifest.py" --package-targets)"
 declare -A target_refs
-while read -r target compat; do
+while read -r target _; do
     refs_suffix="${target#0.}"
     refs_variable="MOD_GAME_REFS_${refs_suffix//./}"
     refs="${!refs_variable:-$MOD_ROOT/libs/game-$target}"
     [[ -f "$refs/sts2.dll" ]] || { echo "错误: 缺游戏引用目录 $refs。" >&2; exit 1; }
+    version="$(mod_game_version "$refs")"
+    if [[ "$version" != "$target" ]]; then
+        echo "错误: 打包目标 $target 收到 $version 游戏引用: $refs。" >&2
+        exit 1
+    fi
     target_refs[$target]="$refs"
 done <<< "$target_pairs"
 
@@ -28,11 +33,10 @@ while read -r target compat; do
     echo "== 目标 $target 完整构建 =="
     GAME_REFS_DIR="$refs" RITSULIB_TARGET="$compat" "$MOD_ROOT/scripts/build.sh"
     cp "$MOD_ROOT/mods-dist/$MOD_ID"/{"$MOD_ID.json","$MOD_ID.dll","$MOD_ID.pck"} "$STAGE/$target/"
-    loader_refs="$refs"
 done <<< "$target_pairs"
 
 echo '== 引导壳构建 =='
-MOD_LOADER_GAME_REFS="$loader_refs" "$MOD_ROOT/scripts/build-loader.sh"
+MOD_LOADER_GAME_REFS="${target_refs[0.111.1]}" "$MOD_ROOT/scripts/build-loader.sh"
 
 python3 - "$MOD_ROOT" "$STAGE" "$MOD_MANIFEST" <<'PYCODE'
 import hashlib

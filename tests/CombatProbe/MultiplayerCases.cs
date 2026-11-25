@@ -1,4 +1,5 @@
 using System.Reflection;
+using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -17,7 +18,11 @@ internal static class MultiplayerCases
     public static async Task Run()
     {
         var selector = new TestCardSelector();
+#if MOD_GAME_0114_0
+        using IDisposable selectorScope = CardSelectorStack.SetTestSelector(selector);
+#else
         using IDisposable selectorScope = CardSelectCmd.UseSelector(selector);
+#endif
         TestMode.IsOn = true;
         Canonical<SupportBlockDrawOnPlay>();
         try

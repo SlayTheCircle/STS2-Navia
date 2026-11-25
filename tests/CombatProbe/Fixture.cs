@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -38,7 +39,20 @@ internal static class Fixture
         {
             combat.AddPlayer(player);
         }
+#if MOD_GAME_0114_0
+        Field(RunManager.Instance, "<CardSelectorStack>k__BackingField", new CardSelectorStack(Run(players)));
+#endif
         return combat;
+    }
+
+    public static RunState Run(params Player[] players)
+    {
+        var run = (RunState)RuntimeHelpers.GetUninitializedObject(typeof(RunState));
+        Field(run, "_players", players.ToList());
+#if MOD_GAME_0114_0
+        Field(run, "<RunModels>k__BackingField", Array.Empty<RunModel>());
+#endif
+        return run;
     }
 
     public static T Canonical<T>() where T : AbstractModel, new()
@@ -72,9 +86,7 @@ internal static class Fixture
     public static CardPlay Play(CardModel card, bool auto = false, Creature? target = null) => new()
     {
         Card = card,
-#if !NAVIA_GAME_0107_1
         Player = card.Owner,
-#endif
         Target = target, ResultPile = PileType.Exhaust, Resources = default!, IsAutoPlay = auto,
         PlayIndex = 0, PlayCount = 1,
     };
