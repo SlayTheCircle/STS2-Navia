@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-11-30
+
+### 兼容 / Compatibility
+
+- 支持游戏正式版 0.111.1 和测试版 0.114.0，依赖 RitsuLib 0.6.16 或更高版本。
+- Supports game versions 0.111.1 stable and 0.114.0 beta. Requires RitsuLib 0.6.16 or newer.
+- 可选的 Random Foreseer 适配已在正式版 0.13.21 和测试版 0.17.1 验证。适配会检查接口，遇到不兼容版本时角色仍可游玩。
+- Optional Random Foreseer integration was verified with 0.13.21 on stable and 0.17.1 on beta. The character remains playable if the prediction adapter cannot bind.
+- 保留装填与齐射行为，有装填的热情枪火在预测无法精确覆盖时撤下提示。
+- Preserves Reload and Volley behavior, and suppresses the Passion Fire preview while loaded where a precise forecast is unavailable.
+
 ## [0.5.2] - 2026-11-14
 
 ### Compatibility
