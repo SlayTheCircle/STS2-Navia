@@ -6,6 +6,7 @@ using System.Reflection;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Random;
 
@@ -17,6 +18,23 @@ internal sealed class ForecastPlay(object simulator, CardPlay play, MethodInfo e
 {
     public CardModel Card => play.Card;
     private object State => Read(simulator, "State");
+    internal static void Validate(Type simulator, Type predictedCard)
+    {
+        var state = ForeseerRuntime.RequireProperty(simulator, "State");
+        var creature = ForeseerRuntime.RequireMethod(state, "GetCreature", null, typeof(Creature)).ReturnType;
+        var player = ForeseerRuntime.RequireMethod(state, "GetPlayerCombatState", null, typeof(Player)).ReturnType;
+        ForeseerRuntime.RequireProperty(creature, "CurrentHp", typeof(int));
+        ForeseerRuntime.RequireProperty(state, "HittableEnemies", typeof(IReadOnlyList<Creature>));
+        foreach (var name in new[] { "DrawPile", "DiscardPile" })
+        {
+            var pile = ForeseerRuntime.RequireProperty(player, name);
+            ForeseerRuntime.RequireProperty(pile, "Cards", typeof(IEnumerable));
+        }
+        ForeseerRuntime.RequireProperty(predictedCard, "MutablePreview", typeof(CardModel));
+        ForeseerRuntime.RequireProperty(ForeseerRuntime.RequireProperty(simulator, "Rng"), "CombatTargets", typeof(Rng));
+        ForeseerRuntime.RequireMethod(simulator, "Exhaust", typeof(void), predictedCard, typeof(bool));
+    }
+
     public void RequireSinglePlayWithOriginalHealth()
     {
         var creature = Card.Owner.Creature;
