@@ -2,6 +2,12 @@
 
 > 支持政策：稳定版与 Beta 均只追各自最新版，无旧版 LTS。下文旧版本与双目标内容仅记录当时的构建／验收范围，不构成持续兼容承诺；详见[版本与兼容约定](docs/dev/versioning.md)。
 
+## 2026-11-30 · v0.5.3 发行
+
+**v0.5.3** 已发布到 [GitHub Release](https://github.com/SlayTheCircle/STS2-Navia/releases/tag/v0.5.3)，三个 ZIP 与三个校验附件的服务端 SHA-256 已核对。[Steam 工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3810999936)已接收同版内容，条目身份、可见性配置与新版简介已回读。新版内容清单已更新，服务端文件总大小与发行包解包后相同。发行当日的匿名页面返回错误，清除缓存后匿名下载也返回 Access Denied。
+
+支持 Stable 0.111.1 和 Beta 0.114.0，最低依赖 RitsuLib 0.6.16。可选 Random Foreseer 适配随角色包提供，隔离实机分别验证了 0.13.21 和 0.17.1 的加载、原生选角与首战。发行包源自版本标签的本机构建，远端构建缺少本轮游戏引用。工坊 ZIP SHA-256 为 `81f503785f2083a11aa7e2deb40ef01f30c64e1aca83b80f2a419a864f9808bb`。
+
 ## 2026-11-30 · Random Foreseer 工坊兼容候选
 
 Stable 0.111.1 接受 RF 0.13.21 起的 0.13.x，Beta 0.114.0 接受 RF 0.17.0 起的 0.17.x。适配器按实际启用的 RF 副本检查内部接口，未通过时保持角色可玩。RitsuLib 最低版本仍为 0.6.16。
