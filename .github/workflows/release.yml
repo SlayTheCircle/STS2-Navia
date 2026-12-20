@@ -86,48 +86,15 @@ jobs:
         env:
           MOD_PACKAGE_CHANNEL: release
           RITSULIB_DIR: ${{ github.workspace }}/refs/RitsuLib
-          MOD_GAME_REFS_1140: ${{ github.workspace }}/refs/game-refs/0.114.0
-          MOD_GAME_REFS_1111: ${{ github.workspace }}/refs/game-refs/0.111.1
-        run: bash scripts/package.sh
-
-      - name: 组装发行说明
         run: |
-          python3 - "$TAG" CHANGELOG.md /tmp/release-notes.md <<'PYCODE'
-          import re
-          import sys
-          tag, src, dst = sys.argv[1:4]
-          text = open(src, encoding='utf-8').read()
-          match = re.search(rf'^## \[{re.escape(tag)}\][^\n]*\n(.*?)(?=^## \[|\Z)', text, re.M | re.S)
-          if not match:
-              raise SystemExit(f'CHANGELOG 缺少 ## [{tag}] 段落。')
-          body = match.group(1).strip()
-          if not body:
-              raise SystemExit(f'CHANGELOG 的 ## [{tag}] 段落为空。')
-          open(dst, 'w', encoding='utf-8').write(body + '\n')
-          PYCODE
-          ritsu_min=$(python3 -c 'import json; print(json.load(open("STS2-Navia.json"))["dependencies"][0]["min_version"])')
-          {
-            echo
-            echo '---'
-            echo
-            echo "**游戏目标**: 0.111.1 / 0.114.0（工坊物品按当前游戏版本自动选择）· **RitsuLib**: >= $ritsu_min"
-            echo "**构建输入**: circle-refs@$REFS_COMMIT · 美术@$ART_COMMIT · 源码@${GITHUB_SHA::8}"
-            echo
-            echo '```'
-            cat mods-dist/STS2-Navia-*.sha256
-            echo '```'
-          } >> /tmp/release-notes.md
+          target_pairs="$(python3 scripts/distribution/manifest.py --package-targets)"
+          while read -r target _; do
+            suffix="${target#0.}"
+            export "MOD_GAME_REFS_${suffix//./}=$PWD/refs/game-refs/$target"
+          done <<< "$target_pairs"
+          bash scripts/package.sh
 
-      - name: 创建草稿 Release
+      - name: 校验发行预览并创建草稿
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "$GITHUB_REF_NAME" \
-            mods-dist/STS2-Navia-*-game-0.111.1.zip \
-            mods-dist/STS2-Navia-*-game-0.114.0.zip \
-            mods-dist/STS2-Navia-*-workshop.zip \
-            mods-dist/STS2-Navia-*.sha256 \
-            --draft \
-            --title "STS2-Navia v$TAG (game 0.111.1 / 0.114.0)" \
-            --notes-file /tmp/release-notes.md
-          echo "草稿 Release 已创建；下载试玩验收通过后手动发布。"
+        run: bash scripts/release/ci-draft.sh

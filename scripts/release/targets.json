@@ -1,0 +1,4 @@
+{
+  "stable": {"game": "0.111.1", "ritsu_compat": "0.111.0"},
+  "beta": {"game": "0.114.0", "ritsu_compat": "0.114.0"}
+}

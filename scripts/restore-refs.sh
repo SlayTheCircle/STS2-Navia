@@ -18,6 +18,15 @@ if ! mod_game_refs_match_compat "$version"; then
     echo "错误: 游戏版本 $version 与 RitsuLib compat=$RITSULIB_TARGET 不兼容；未复制引用。" >&2
     exit 1
 fi
+# Shared reference sets are immutable. Compare existing inputs without writing through links.
+if [[ -L "$GAME_REFS_DIR" || ! -w "$GAME_REFS_DIR/sts2.dll" && -f "$GAME_REFS_DIR/sts2.dll" ]]; then
+    for name in sts2.dll GodotSharp.dll 0Harmony.dll; do
+        cmp "$DATA_DIR/$name" "$GAME_REFS_DIR/$name" || exit 1
+    done
+    cmp "$GAME_DIR/release_info.json" "$GAME_REFS_DIR/release_info.json" || exit 1
+    echo '共享引用已核对。'
+    exit 0
+fi
 mkdir -p "$GAME_REFS_DIR"
 for name in sts2.dll GodotSharp.dll 0Harmony.dll; do cp "$DATA_DIR/$name" "$GAME_REFS_DIR/"; done
 cp "$GAME_DIR/release_info.json" "$GAME_REFS_DIR/"

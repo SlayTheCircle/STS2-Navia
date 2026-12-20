@@ -36,7 +36,7 @@ while read -r target compat; do
 done <<< "$target_pairs"
 
 echo '== 引导壳构建 =='
-MOD_LOADER_GAME_REFS="${target_refs[0.111.1]}" "$MOD_ROOT/scripts/build-loader.sh"
+MOD_LOADER_GAME_REFS="$refs" "$MOD_ROOT/scripts/build-loader.sh"
 
 python3 - "$MOD_ROOT" "$STAGE" "$MOD_MANIFEST" <<'PYCODE'
 import hashlib

@@ -85,3 +85,6 @@ navia_require_godot() {
         return 1
     }
 }
+
+# Shared workspace diagnostics use the common reference preflight.
+mod_require_refs() { navia_require_refs "$@"; }

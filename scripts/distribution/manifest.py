@@ -6,9 +6,10 @@ import sys
 
 
 # 游戏版本按最低到最高排列。值为对应的 RitsuLib compat。
+_branches = json.loads((Path(__file__).resolve().parents[1] / 'release/targets.json').read_text())
 TARGET_COMPAT = {
-    '0.111.1': '0.111.0',
-    '0.114.0': '0.114.0',
+    _branches[channel]['game']: _branches[channel]['ritsu_compat']
+    for channel in ('stable', 'beta')
 }
 
 

@@ -1,0 +1,4 @@
+{
+  "zh": "v0.5.3：支持正式版 0.111.1 和测试版 0.114.0，需 RitsuLib 0.6.16 或更新版本。可选 Random Foreseer 适配已验证 0.13.21 和 0.17.1。",
+  "en": "v0.5.3: Supports stable 0.111.1 and beta 0.114.0. Requires RitsuLib 0.6.16 or newer. Optional Random Foreseer integration verified with 0.13.21 and 0.17.1."
+}

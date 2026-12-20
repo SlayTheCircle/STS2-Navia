@@ -1,5 +1,7 @@
 # 构建、部署与素材管线
 
+角色发行与工坊文案以[发行入口](../workshop/README.md)为准。
+
 ## 支持范围
 
 游戏版本支持以[版本与兼容约定](versioning.md)为准：稳定版与 Beta 均只追各自最新版，无旧版 LTS。本文的旧版本、双目标和兼容垫片说明仅描述当前过渡管线，不构成持续支持承诺；不得为保住旧目标新增适配工作，后续应收敛到目标分支最新版。
@@ -69,8 +71,6 @@ C# 扩展自身使用的 .NET Runtime 与项目所需 SDK 分别发现。dotnetA
 ## 发行工作流
 
 tag `v*` 推送触发 [Release 工作流](../../.github/workflows/release.yml)：托管 runner 检出私有构建输入仓 circle-refs（`game-refs/<版本>/` 编译参考与 RitsuLib 镜像，组织私有）和美术母版仓，按清单 min_game_version 选择目标目录完整构建，产出候选 ZIP 与校验值并创建草稿 Release；发行说明取自 [CHANGELOG](../../CHANGELOG.md) 对应版本段落。main 推送另有 [Compile 工作流](../../.github/workflows/compile.yml) 做 DLL 编译验证。两者依赖的只读凭据 REFS_TOKEN 存于仓库 Actions secrets；fork PR 拿不到该凭据，只会运行无 secret 的源码检查。
-
-Steam 工坊发布为本地手工步（`local_dev/workshop/publish.sh`，私有）：从 Release 工件取内容经 SteamCMD 上传至固定物品，描述单源 `description.bbcode` 使用真实换行——steamcmd 的 VDF 不解析 `\n` 转义，会按字面透传。
 
 默认构建使用 Beta。Stable 构建使用 `RITSULIB_TARGET=0.111.0 GAME_REFS_DIR=<0.111.1 引用>` 运行 `build.sh --dll-only`。候选布局与验证状态见 [STATUS](../../STATUS.md)。
 
