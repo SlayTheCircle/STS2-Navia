@@ -11,7 +11,9 @@ namespace Sts2Mod.Foreseer;
 internal sealed record ForeseerRuntime(Assembly Assembly, string Version)
 {
     private const string ModId = "RandomForeseer";
-#if MOD_GAME_0114_0
+#if MOD_GAME_0115_0
+    private static readonly Version Minimum = new(0, 20, 0);
+#elif MOD_GAME_0114_0
     private static readonly Version Minimum = new(0, 17, 0);
 #else
     private static readonly Version Minimum = new(0, 13, 21);

@@ -22,6 +22,7 @@ internal static class Fixture
         Field(player, "<Character>k__BackingField", character ?? new Navia());
         Field(player, "<Creature>k__BackingField", new Creature(player, 75, 75));
         Field(player, "_runState", NullRunState.Instance);
+        Field(player, "<Deck>k__BackingField", new CardPile(PileType.Deck));
         Field(player, "_runPiles", Array.Empty<CardPile>());
         Field(player, "_relics", new List<RelicModel>());
         var state = (PlayerCombatState)RuntimeHelpers.GetUninitializedObject(typeof(PlayerCombatState));

@@ -8,7 +8,7 @@
 
 ## 配置与引用
 
-工具版本和本机变量见 [贡献指南](../../CONTRIBUTING.md)。脚本加载根目录可信 `.local-dev.env`；公开示例不含实际本机路径。游戏引用从 GAME_DIR 复制到 GAME_REFS_DIR，RitsuLib 包通过 RITSULIB_DIR 选择。游戏引用版本与 RITSULIB_TARGET 不兼容时中止；Stable 0.111.x 对应 compat 0.111.0，Beta 0.114.x 对应 compat 0.114.0。候选包固定使用 0.111.1 和 0.114.0。安装清单从实际游戏引用读取 min_game_version。花名册默认读取公开的 docs/history/design/card-roster.txt；可用 ROSTER_DESIGN_FILE 检查另一卡表，不设置时无需任何私有文件。
+工具版本和本机变量见 [贡献指南](../../CONTRIBUTING.md)。脚本加载根目录可信 `.local-dev.env`；公开示例不含实际本机路径。游戏引用从 GAME_DIR 复制到 GAME_REFS_DIR，RitsuLib 包通过 RITSULIB_DIR 选择。游戏引用版本与 RITSULIB_TARGET 不兼容时中止；Stable 0.111.x 对应 compat 0.111.0，Beta 0.115.x 对应 compat 0.114.0。候选包固定使用 0.111.1 和 0.115.0。安装清单从实际游戏引用读取 min_game_version。花名册默认读取公开的 docs/history/design/card-roster.txt；可用 ROSTER_DESIGN_FILE 检查另一卡表，不设置时无需任何私有文件。
 
 ```bash
 ./scripts/restore-refs.sh [游戏安装目录]
@@ -33,7 +33,7 @@ export PATH="$DOTNET_ROOT:$DOTNET_ROOT/tools:$PATH"
 
 C# 扩展自身使用的 .NET Runtime 与项目所需 SDK 分别发现。dotnetAcquisitionExtension.existingDotnetPath 用于扩展运行宿主，不应将它当作项目 SDK 选择器；项目 SDK 仍按 global.json 与可发现安装选择。
 
-编辑器直接加载 csproj 时，游戏引用与 RitsuLib 同样必须可见。可在本机环境设置 GAME_REFS_DIR／RITSULIB_DIR，或准备 csproj 的默认 libs/game-0.114.0／libs/RitsuLib。Linux／WSL 可在 libs/RitsuLib 尚不存在时，用本地符号链接指向已准备的完整包；此目录被整体忽略，真实路径不进入公开文件。不要将项目专用引用变量写成所有工作区共享的固定值。
+编辑器直接加载 csproj 时，游戏引用与 RitsuLib 同样必须可见。可在本机环境设置 GAME_REFS_DIR／RITSULIB_DIR，或准备 csproj 的默认 libs/game-0.115.0／libs/RitsuLib。Linux／WSL 可在 libs/RitsuLib 尚不存在时，用本地符号链接指向已准备的完整包；此目录被整体忽略，真实路径不进入公开文件。不要将项目专用引用变量写成所有工作区共享的固定值。
 
 遇到 SDK 错误先在对应 WSL 环境运行 dotnet --list-sdks 与 dotnet --version，再核对项目是否能直接评估；遇到 MSB4019 或缺程序集时继续检查依赖路径。分别报告 SDK 发现、项目加载与实际编译的结果。
 
@@ -78,4 +78,4 @@ Loader 按两版共有的 API 下限 0.111.1 编译：`scripts/build-loader.sh` 
 
 ### 单目标安装清单
 
-完整构建的平铺安装目录只承诺当前实际游戏引用：0.111.1 DLL 配 0.111.1 最低版本，0.114.0 DLL 配 0.114.0 最低版本。完整构建从 `GAME_REFS_DIR/release_info.json` 读取实际版本。`scripts/distribution/manifest.py` 定义打包目标及其 RitsuLib compat，并在打包前按源码清单核对每个目标的完整安装清单。`--dll-only` 不更新安装目录；需要部署时须先完成对应目标的完整构建。工坊布局仍由根 Loader 选择双变体；部署脚本仍只消费平铺目录。
+完整构建的平铺安装目录只承诺当前实际游戏引用：0.111.1 DLL 配 0.111.1 最低版本，0.115.0 DLL 配 0.115.0 最低版本。完整构建从 `GAME_REFS_DIR/release_info.json` 读取实际版本。`scripts/distribution/manifest.py` 定义打包目标及其 RitsuLib compat，并在打包前按源码清单核对每个目标的完整安装清单。`--dll-only` 不更新安装目录；需要部署时须先完成对应目标的完整构建。工坊布局仍由根 Loader 选择双变体；部署脚本仍只消费平铺目录。

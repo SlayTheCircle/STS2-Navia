@@ -3,7 +3,7 @@
 #   ① 每目标安装 ZIP(GitHub Release 用,平铺布局,清单 min_game_version 按实际游戏引用生成)
 #   ② 工坊变体布局目录+ZIP(根引导壳 + lib/game-<目标>/,publish.sh 消费)
 # 命名从实际清单读取,不执行上传。MOD_PACKAGE_CHANNEL=release 时安装说明用公开渠道措辞。
-# 目标引用目录可用 MOD_GAME_REFS_1140 / MOD_GAME_REFS_1111 覆盖(默认本机 libs/,CI 指向 checkout)。
+# 目标引用目录可用 MOD_GAME_REFS_1150 / MOD_GAME_REFS_1111 覆盖(默认本机 libs/,CI 指向 checkout)。
 set -euo pipefail
 source "$(dirname "$0")/dev-env.sh"
 # 缺许可材料时在构建前中止,避免生成没有声明的候选包。

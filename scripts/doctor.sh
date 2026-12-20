@@ -5,7 +5,7 @@ source "$(dirname "$0")/dev-env.sh"
 sdk_version="$(navia_dotnet --version)"
 echo "SDK: $sdk_version"
 navia_require_refs
-echo "游戏引用 / RitsuLib compat: $RITSULIB_TARGET"
+echo "游戏引用: $(mod_game_version "$GAME_REFS_DIR") / RitsuLib compat: $RITSULIB_TARGET"
 navia_require_godot
 echo "Godot: $NAVIA_GODOT_VERSION stable"
 python3 --version

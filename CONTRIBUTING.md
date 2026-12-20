@@ -14,9 +14,9 @@
 | `GODOT_EXE` | Godot 标准版可执行文件 | 仓库 `.tools/godot/4.5.1/` 下的 Linux x86_64 二进制 |
 | `GAME_DIR` | 游戏安装目录 | 无；使用前必须提供 |
 | `GAME_LOG` | 试玩日志 | 无；分诊前必须提供 |
-| `GAME_REFS_DIR` | 游戏编译引用 | 仓库 `libs/game-0.114.0/` |
+| `GAME_REFS_DIR` | 游戏编译引用 | 仓库 `libs/game-0.115.0/` |
 | `RITSULIB_DIR` | 完整 RitsuLib 依赖包 | 仓库 `libs/RitsuLib/` |
-| `MOD_GAME_REFS_1140`／`MOD_GAME_REFS_1111` | 双目标打包引用目录 | libs/game-0.114.0／libs/game-0.111.1 |
+| `MOD_GAME_REFS_1150`／`MOD_GAME_REFS_1111` | 双目标打包引用目录 | libs/game-0.115.0／libs/game-0.111.1 |
 | `MOD_LOADER_GAME_REFS` | 单独构建 Loader 时使用的游戏引用 | libs/game-0.111.1 |
 | `RITSULIB_TARGET` | RitsuLib compat 对应游戏版本 | `0.114.0` |
 | `ART_SOURCE_DIR` | 美术母版目录（组织私有美术仓的克隆） | 无；重生成素材前必须提供 |
@@ -35,7 +35,7 @@ VSCode 的 C# 项目服务通过扩展宿主环境读取 SDK 和引用配置。S
 ./scripts/check.sh --full
 ```
 
-游戏引用版本必须与 `RITSULIB_TARGET` 配对，0.111.1 使用 compat 0.111.0，0.114.0 使用 compat 0.114.0。完整 RitsuLib 包中的 props 会选择同版本 compat DLL 和共享 DLL。直接使用 .NET CLI 时，可在 Bash 中先 `source scripts/dev-env.sh`，再执行 `"$DOTNET_EXE" build src/STS2-Navia/STS2-Navia.csproj -c Release`；需要从仓库根执行，确保 `global.json` 生效。
+游戏引用版本必须与 `RITSULIB_TARGET` 配对，0.111.1 使用 compat 0.111.0，0.115.0 使用 compat 0.114.0。完整 RitsuLib 包中的 props 会选择同版本 compat DLL 和共享 DLL。直接使用 .NET CLI 时，可在 Bash 中先 `source scripts/dev-env.sh`，再执行 `"$DOTNET_EXE" build src/STS2-Navia/STS2-Navia.csproj -c Release`；需要从仓库根执行，确保 `global.json` 生效。
 
 ## 本地导航与仓库边界
 

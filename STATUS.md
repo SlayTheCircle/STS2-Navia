@@ -2,6 +2,12 @@
 
 > 支持政策：稳定版与 Beta 均只追各自最新版，无旧版 LTS。下文旧版本与双目标内容仅记录当时的构建／验收范围，不构成持续兼容承诺；详见[版本与兼容约定](docs/dev/versioning.md)。
 
+## 2026-12-20 · v0.5.4 适配 Beta 0.115.0（未发布候选）
+
+活跃游戏目标更新为 Stable 0.111.1 和 Beta 0.115.0（沿用 RitsuLib compat 0.114.0 基线），最低依赖 RitsuLib 0.6.24。`MOD_GAME_0115_0` 条件编译启用 Beta 0.115.0 上的 Random Foreseer 0.20.x 协议（`CombatActionPredictionProjection` 与三参数 `Predict`）；Stable 保持 0.13.21 起。`CombatProbe` 夹具补齐 `Player.Deck` 以适配 0.115.0 `CardModel.get_Pile()`。
+
+`scripts/doctor.sh`、`scripts/check.sh --source-only`、双目标 `build.sh --dll-only`（各 19 条既有可空性警告／0 错误）、Loader 构建（0 警告／0 错误）、双目标 `LoaderProbe`（均发现 159 个模型，含缺模型对照与 RitsuLib 0.6.23 拒绝）、`tests/build`（3/3）与 `0.115.0` `CombatProbe` 均通过。尚未执行完整 PCK 打包、实机验收、提交或发布。
+
 ## 2026-11-30 · v0.5.3 发行
 
 **v0.5.3** 已发布到 [GitHub Release](https://github.com/SlayTheCircle/STS2-Navia/releases/tag/v0.5.3)，三个 ZIP 与三个校验附件的服务端 SHA-256 已核对。[Steam 工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3810999936)已接收同版内容，条目身份、可见性配置与新版简介已回读。新版内容清单已更新，服务端文件总大小与发行包解包后相同。发行当日的匿名页面返回错误，清除缓存后匿名下载也返回 Access Denied。

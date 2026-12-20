@@ -43,8 +43,13 @@ internal static class ForeseerCardAdapter
             var invoke = ForeseerRuntime.RequireMethod(onPlay, "Invoke", Resolve("Common.Mirrors.MirrorDispatchResult"),
                 simulator, predictedCard, typeof(CardPlay));
             var canMirror = ForeseerRuntime.RequireMethod(onPlay, "CanMirror", typeof(bool), typeof(CardModel));
+#if MOD_GAME_0115_0
+            var predict = ForeseerRuntime.RequireMethod(forecast, "Predict", Resolve("InCombat.CombatActionPredictionProjection"),
+                typeof(CardModel), typeof(Creature), typeof(bool));
+#else
             var predict = ForeseerRuntime.RequireMethod(forecast, "Predict", Resolve("InCombat.CombatPredictionProjection"),
                 typeof(CardModel), typeof(Creature));
+#endif
             ForecastPlay.Validate(simulator, predictedCard);
             _supports = supports;
             _play = play;
